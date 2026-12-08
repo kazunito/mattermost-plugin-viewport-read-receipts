@@ -164,8 +164,21 @@ test('保存先エラー時に100msごとの連続再送をしない',async({pag
 test('Quote Replyの引用返信は記録し、その他の独自タイプは記録しない',async({page})=>{
  const mock=await setup(page,{mode:'offscreen'});
  await page.evaluate(v=>(window as any).test.postType(v,'custom_quote_reply'),p2);
+ const post=page.locator(`[data-post="${p2}"]`);
+ // Real Mattermost renders custom types without .post-message__text.
+ await expect(post.locator('.post-message__text')).toHaveCount(0);
+ expect(await post.locator('.vrr-anchor').evaluate(el=>(window as any).test.findTarget(el)?.className)).toBe('quoted-reply-post__body');
  await page.locator('#main-scroll').evaluate(el=>el.scrollTop=el.scrollHeight);
  await expect.poll(()=>seen(mock,p2)).toBe(true);
+});
+test('引用返信は引用部分だけが見えていても記録しない',async({page})=>{
+ const mock=await setup(page,{mode:'offscreen'});
+ await page.evaluate(v=>(window as any).test.postType(v,'custom_quote_reply'),p2);
+ await page.locator(`[data-post="${p2}"] .quoted-reply-post__body`).evaluate(el=>{(el as HTMLElement).style.display='none';});
+ await page.locator('#main-scroll').evaluate(el=>el.scrollTop=el.scrollHeight);
+ await expect(page.locator(`[data-post="${p2}"] .quoted-reply-quote__message`)).toBeVisible();
+ await page.waitForTimeout(1500);
+ expect(seen(mock,p2)).toBe(false);
 });
 test('システム投稿・他の独自タイプは表示されても記録しない',async({page})=>{
  const mock=await setup(page,{mode:'offscreen'});

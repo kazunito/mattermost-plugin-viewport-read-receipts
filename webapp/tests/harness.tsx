@@ -21,7 +21,10 @@ function PostView({id,rhs=false,search=false}: {id: string;rhs?:boolean;search?:
  const p=state.entities.posts.posts[id];
  return <article className="post" data-testid={search?'searchResult':rhs?'rhsPostView':'postView'} data-post={id}>
   <div className="header"><span className="avatar">{p.user_id===IDs.viewer?'自':'田'}</span><strong>{p.user_id===IDs.viewer?'自分':'田中 太郎'}</strong><small>10:00</small></div>
-  <div className="post__body"><div className="post-message__text">{p.message}</div><Receipt postId={id}/><div className="post__body-reactions-acks"/></div>
+  <div className="post__body">{p.type==='custom_quote_reply' ?
+   // Mirrors Quote Reply 0.1.2 QuotedReplyPost: no .post-message__text for custom types.
+   <div className="quoted-reply-post"><div className="quoted-reply-quote"><div className="quoted-reply-quote__content"><span className="quoted-reply-quote__author">田中 太郎</span><div className="quoted-reply-quote__message">作業しています。</div></div></div><div className="quoted-reply-post__body"><p>{p.message}</p></div><Receipt postId={id}/></div> :
+   <><div className="post-message__text">{p.message}</div><Receipt postId={id}/></>}<div className="post__body-reactions-acks"/></div>
  </article>;
 }
 let mode='normal';

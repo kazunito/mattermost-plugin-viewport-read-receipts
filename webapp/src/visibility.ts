@@ -4,7 +4,11 @@ export function findTarget(anchor: HTMLElement): HTMLElement | null {
  const post = anchor.closest<HTMLElement>('[data-testid="postView"], [data-testid="rhsPostView"]');
  const body = anchor.closest<HTMLElement>('.post__body');
  if (!post || !body || !post.contains(body)) { return null; }
- const text = body.querySelector<HTMLElement>('.post-message__text');
+ // Mattermost renders custom post types without `.post-message__text`; the
+ // Quote Reply plugin puts the reply text in `.quoted-reply-post__body`
+ // (the quoted original above it is not this post's content).
+ const text = body.querySelector<HTMLElement>('.quoted-reply-post__body') ??
+  body.querySelector<HTMLElement>('.post-message__text');
  if (text && text.textContent?.trim()) { return text; }
  // File-only posts: observe the attachment area, never our own badge.
  return body.querySelector<HTMLElement>('[data-testid="fileAttachmentList"], .MediaGallery');
